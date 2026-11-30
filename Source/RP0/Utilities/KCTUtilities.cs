@@ -489,6 +489,7 @@ namespace RP0
                 Funding.Instance.AddFunds((float)costDelta, TransactionReasonsRP0.VesselPurchase.Stock());
             }
 
+            // remove merged vessels after validation
             foreach (VesselProject v in SpaceCenterManagement.Instance.MergedVessels)
             {
                 v.RemoveFromBuildList(out _);
@@ -618,7 +619,7 @@ namespace RP0
                 origTotalBP = Formula.GetVesselBuildPoints(totalEffectiveCost);
                 // Intentionally penalise merging by not scaling up progress BP to correspond to the higher total EC.
                 // Do cap it, though.
-                oldProgressBP = Math.Max(origTotalBP, oldProgressBP);
+                oldProgressBP = Math.Min(origTotalBP, oldProgressBP);
             }
 
             SCM.matchingParts.Clear();
@@ -629,6 +630,7 @@ namespace RP0
                 ConfigNode match = null;
                 if (!parts.ContainsKey(p.partInfo.name))
                 {
+                    SCM.nonmatchingParts.Add(p, PartCompareResult.NOT_PRESENT);
                     RP0Debug.Log($"Nonmatching part: {p.partInfo.name}, NOT_PRESENT");
                     continue;
                 }
@@ -979,19 +981,7 @@ namespace RP0
                 SpaceCenterManagement.Instance.RecoveredVessel.FacilityBuiltIn = vData?.FacilityBuiltIn ?? EditorFacility.None;
                 SpaceCenterManagement.Instance.RecoveredVessel.LCID = vData?.LCID ?? Guid.Empty;
                 SpaceCenterManagement.Instance.RecoveredVessel.LandedAt = FlightGlobals.ActiveVessel.landedAt;
-
-                // The original LC can be missing: it was dismantled or the vessel has no tracking data
-                if (SpaceCenterManagement.Instance.RecoveredVessel.LC == null)
-                {
-                    LaunchComplex fallbackLC = FindRecoveryLC(listType);
-                    if (fallbackLC == null)
-                    {
-                        RP0Debug.LogError("No operational LC of matching type found for the recovered vessel.");
-                        SpaceCenterManagement.Instance.RecoveredVessel = new VesselProject();
-                        return false;
-                    }
-                    SpaceCenterManagement.Instance.RecoveredVessel.LC = fallbackLC;
-                }
+                SpaceCenterManagement.Instance.RecoveredVessel.Splashed = FlightGlobals.ActiveVessel.Splashed;
 
                 //KCT_GameStates.recoveredVessel.type = listType;
                 if (listType == ProjectType.SPH)
@@ -1001,6 +991,9 @@ namespace RP0
 
                 //check for symmetry parts and remove those references if they can't be found
                 SpaceCenterManagement.Instance.RecoveredVessel.RemoveMissingSymmetry();
+
+                // Lock the vessel's progress to fully built for Refurbishment pipeline
+                SpaceCenterManagement.Instance.RecoveredVessel.progress = SpaceCenterManagement.Instance.RecoveredVessel.buildPoints;
 
                 // debug, save to a file
                 SpaceCenterManagement.Instance.RecoveredVessel.UpdateNodeAndSave("KCTVesselSave", false);
@@ -1033,23 +1026,6 @@ namespace RP0
                 ShipConstruction.ClearBackups();
                 return false;
             }
-        }
-
-        /// <summary>
-        /// Finds an operational LC that can store a recovered vessel of the given type.
-        /// Prefers the active LC, then the first matching one in the active space center.
-        /// </summary>
-        /// <returns>The LC, or null if there is none</returns>
-        private static LaunchComplex FindRecoveryLC(ProjectType listType)
-        {
-            LCSpaceCenter sc = SpaceCenterManagement.Instance.ActiveSC;
-            LaunchComplexType lcType = listType == ProjectType.SPH ? LaunchComplexType.Hangar : LaunchComplexType.Pad;
-
-            LaunchComplex activeLC = sc.ActiveLC;
-            if (activeLC != null && activeLC.IsOperational && activeLC.LCType == lcType)
-                return activeLC;
-
-            return sc.LaunchComplexes.Find(lc => lc.IsOperational && lc.LCType == lcType);
         }
 
         /// <summary>
