@@ -23,6 +23,9 @@ namespace RP0
         public string launchPadID = "LaunchPad";
         [Persistent]
         public RolloutReconType RRType = RolloutReconType.None;
+        /// <summary>Set on recoveries migrated from saves made before refurbishment existed.</summary>
+        [Persistent]
+        public bool skipRefurbishment = false;
 
         [Persistent]
         public string airlaunchCarrier = string.Empty; // Airlaunch carrier name

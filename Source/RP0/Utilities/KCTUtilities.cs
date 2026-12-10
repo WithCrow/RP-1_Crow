@@ -613,7 +613,6 @@ namespace RP0
                             nodes = parts[name] = new HashSet<ConfigNode>();
                         nodes.Add(part);
                     }
-                    origTotalBP += v.buildPoints;
                     oldProgressBP += v.IsFinished ? v.buildPoints : v.progress;
                 }
                 origTotalBP = Formula.GetVesselBuildPoints(totalEffectiveCost);
@@ -661,7 +660,8 @@ namespace RP0
             RP0Debug.Log($"Matching BP: {editProgressBP}");
 
             newProgressBP = oldProgressBP / origTotalBP * editProgressBP;
-            newProgressBP = Math.Max(0, newProgressBP - (newTotalBP - editProgressBP) * Database.SettingsSC.PartAdditionTimePenalty);
+            double additionPenalty = ship.refurbished ? Database.SettingsRecovery.ReflightEditPenalty : Database.SettingsSC.PartAdditionTimePenalty;
+            newProgressBP = Math.Max(0, newProgressBP - (newTotalBP - editProgressBP) * additionPenalty);
             RP0Debug.Log($"BP after Additive Penalty: {newProgressBP}");
             originalCompletionPercent = oldProgressBP / origTotalBP;
             newCompletionPercent = newProgressBP / newTotalBP;
@@ -983,6 +983,19 @@ namespace RP0
                 SpaceCenterManagement.Instance.RecoveredVessel.LandedAt = FlightGlobals.ActiveVessel.landedAt;
                 SpaceCenterManagement.Instance.RecoveredVessel.Splashed = FlightGlobals.ActiveVessel.Splashed;
 
+                // The original LC can be missing: it was dismantled or the vessel has no tracking data
+                if (SpaceCenterManagement.Instance.RecoveredVessel.LC == null)
+                {
+                    LaunchComplex fallbackLC = FindRecoveryLC(listType);
+                    if (fallbackLC == null)
+                    {
+                        RP0Debug.LogError("No operational LC of matching type found for the recovered vessel.");
+                        SpaceCenterManagement.Instance.RecoveredVessel = new VesselProject();
+                        return false;
+                    }
+                    SpaceCenterManagement.Instance.RecoveredVessel.LC = fallbackLC;
+                }
+
                 //KCT_GameStates.recoveredVessel.type = listType;
                 if (listType == ProjectType.SPH)
                     SpaceCenterManagement.Instance.RecoveredVessel.launchSite = "Runway";
@@ -1026,6 +1039,23 @@ namespace RP0
                 ShipConstruction.ClearBackups();
                 return false;
             }
+        }
+
+        /// <summary>
+        /// Finds an operational LC that can store a recovered vessel of the given type.
+        /// Prefers the active LC, then the first matching one in the active space center.
+        /// </summary>
+        /// <returns>The LC, or null if there is none</returns>
+        public static LaunchComplex FindRecoveryLC(ProjectType listType)
+        {
+            LCSpaceCenter sc = SpaceCenterManagement.Instance.ActiveSC;
+            LaunchComplexType lcType = listType == ProjectType.SPH ? LaunchComplexType.Hangar : LaunchComplexType.Pad;
+
+            LaunchComplex activeLC = sc.ActiveLC;
+            if (activeLC != null && activeLC.IsOperational && activeLC.LCType == lcType)
+                return activeLC;
+
+            return sc.LaunchComplexes.Find(lc => lc.IsOperational && lc.LCType == lcType);
         }
 
         /// <summary>

@@ -179,6 +179,7 @@
     <Compile Include="Harmony\CustomBarnKit.cs" />
     <Compile Include="Addons\LoadingScreenChanger.cs" />
     <Compile Include="Settings\SpaceCenterSettings.cs" />
+    <Compile Include="Settings\RecoveryTechSettings.cs" />
     <Compile Include="Maintenance\MaintenanceHandler.cs" />
     <Compile Include="Crew\CrewHandler.cs" />
     <Compile Include="Settings\GameParameters.cs" />
