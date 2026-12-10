@@ -349,30 +349,24 @@ namespace RP0
         private void StartFinished()
         {
             RP0Debug.Log("DelayedStart start");
-            if (SCMSaveSettings.Instance?.Enabled != true)
-                return;
 
-            if (KCT_GUI.IsPrimarilyDisabled && !IsSimulatedFlight) return;
-
-            //The following should only be executed when fully enabled for the save
-
+            // Independent of SCM being enabled for the save: LoadedSaveVersion is already bumped, so this upgrade runs only once
             if (_pendingAirlaunchUpgrade)
             {
                 _pendingAirlaunchUpgrade = false;
-                // Carriers used to unlock with the tech alone; grant the new upgrade to existing saves
+                // Saves older than version 10 unlocked carriers with the tech alone: purchase the upgrade of every researched carrier
                 foreach (AirlaunchTechLevel c in Database.AirlaunchCarriers)
                 {
                     if (c.IsTechResearched && !c.IsPurchased)
                     {
                         PartUpgradeManager.Handler.SetUnlocked(c.UpgradeName, true);
-                        // Also tell ECM, or later carriers would charge for this one as an unpaid prerequisite.
-                        // Not firing OnPartUpgradePurchased, since that spends unlock credit.
+                        // Unlock in ECM so later carriers don't charge for this one as an unpaid prerequisite.
                         RealFuels.EntryCostDatabase.SetUnlocked(c.UpgradeName);
                     }
                 }
                 RealFuels.EntryCostDatabase.UpdateEntryCosts();
 
-                // Vessels mounted before carriers existed launch on the highest unlocked carrier, as they used to
+                // Mounts from older saves have no carrier: assign the highest unlocked one at its max release speed and altitude
                 AirlaunchTechLevel best = Database.AirlaunchCarriers.LastOrDefault(c => c.IsUnlocked);
                 if (best != null)
                 {
@@ -382,7 +376,8 @@ namespace RP0
                         {
                             foreach (var rr in lc.Recon_Rollout)
                             {
-                                if (rr.RRType == ReconRolloutProject.RolloutReconType.AirlaunchMount)
+                                if (rr.RRType == ReconRolloutProject.RolloutReconType.AirlaunchMount ||
+                                    rr.RRType == ReconRolloutProject.RolloutReconType.AirlaunchUnmount)
                                 {
                                     rr.airlaunchCarrier = best.name;
                                     rr.airlaunchVelocity = best.MaxVelocity;
@@ -393,6 +388,13 @@ namespace RP0
                     }
                 }
             }
+
+            if (SCMSaveSettings.Instance?.Enabled != true)
+                return;
+
+            if (KCT_GUI.IsPrimarilyDisabled && !IsSimulatedFlight) return;
+
+            //The following should only be executed when fully enabled for the save
 
             if (ActiveSC == null)
             {
@@ -686,7 +688,7 @@ namespace RP0
                         }
                     }
                     
-                    // Runs in StartFinished: R&D and part upgrades may not be loaded yet here
+                    // Deferred to StartFinished, since R&D and part upgrades may not be loaded yet during OnLoad
                     if (LoadedSaveVersion < 10)
                         _pendingAirlaunchUpgrade = true;
 

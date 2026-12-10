@@ -66,12 +66,6 @@ namespace RP0
         [Persistent]
         public double TimeMultiplier = 1d; // Multiplier to mounting time
 
-        // Carrier lists are queried for every hangar vessel on every OnGUI event, so they're built once per frame.
-        // Callers must not modify the returned lists.
-        private static int _cacheFrame = -1;
-        private static readonly Dictionary<(bool forSim, bool includeSuperseded), List<AirlaunchTechLevel>> _availableCache = new();
-        private static List<AirlaunchTechLevel> _purchasableCache;
-
         public AirlaunchTechLevel() { }
 
         public AirlaunchTechLevel(ConfigNode n)
@@ -144,8 +138,7 @@ namespace RP0
         public bool IsUnderResearch => SpaceCenterManagement.Instance.TechListHas(TechRequired);
 
         /// <summary>
-        /// For sims: if researched/being researched
-        /// Real: if unlocked
+        /// Sims: tech researched or being researched. Real launches: tech researched and upgrade purchased.
         /// </summary>
         public bool IsAvailable(bool forSim) => forSim ? IsTechResearched || IsUnderResearch : IsUnlocked;
 
@@ -171,7 +164,7 @@ namespace RP0
             : PartUpgradeManager.Handler.GetUpgrade(UpgradeName)?.entryCost ?? 0d;
 
         /// <summary>
-        /// Buys the carrier's upgrade (and its ECM prerequisites), spending unlock credit first. Same flow as other upgrade purchases outside R&D.
+        /// Buys the carrier's upgrade (and its ECM prerequisites), spending unlock credit first.
         /// </summary>
         public bool Purchase()
         {
@@ -184,7 +177,6 @@ namespace RP0
             Harmony.RFECMPatcher.techNode = null;
             if (success)
             {
-                ClearCache();
                 PartUpgradeManager.Handler.SetUnlocked(up.name, true);
                 GameEvents.OnPartUpgradePurchased.Fire(up);
             }
@@ -206,37 +198,17 @@ namespace RP0
             return superseded;
         }
 
-        private static void ClearCache()
-        {
-            _availableCache.Clear();
-            _purchasableCache = null;
-        }
-
-        private static void ClearCacheOnNewFrame()
-        {
-            if (_cacheFrame != Time.frameCount)
-            {
-                _cacheFrame = Time.frameCount;
-                ClearCache();
-            }
-        }
-
         /// <summary>
         /// Available carriers in config order, without those superseded by another available carrier unless includeSuperseded is set.
         /// </summary>
         public static IReadOnlyList<AirlaunchTechLevel> GetAvailable(bool forSim, bool includeSuperseded = false)
         {
-            ClearCacheOnNewFrame();
-            if (_availableCache.TryGetValue((forSim, includeSuperseded), out var cached))
-                return cached;
-
             var available = Database.AirlaunchCarriers.Where(c => c.IsAvailable(forSim)).ToList();
             if (!includeSuperseded)
             {
                 var superseded = GetSuperseded(available);
                 available.RemoveAll(c => superseded.Contains(c.name));
             }
-            _availableCache[(forSim, includeSuperseded)] = available;
             return available;
         }
 
@@ -245,13 +217,8 @@ namespace RP0
         /// </summary>
         public static IReadOnlyList<AirlaunchTechLevel> GetPurchasable()
         {
-            ClearCacheOnNewFrame();
-            if (_purchasableCache == null)
-            {
-                var superseded = GetSuperseded(Database.AirlaunchCarriers.Where(c => c.IsUnlocked));
-                _purchasableCache = Database.AirlaunchCarriers.Where(c => c.IsTechResearched && !c.IsPurchased && !superseded.Contains(c.name)).ToList();
-            }
-            return _purchasableCache;
+            var superseded = GetSuperseded(Database.AirlaunchCarriers.Where(c => c.IsUnlocked));
+            return Database.AirlaunchCarriers.Where(c => c.IsTechResearched && !c.IsPurchased && !superseded.Contains(c.name)).ToList();
         }
 
         public static AirlaunchTechLevel GetByName(string carrierName)
