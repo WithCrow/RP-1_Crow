@@ -86,36 +86,6 @@
     <Content Include="..\GameData\RP-1\Contracts\TestSubjectRemove.cfg">
       <Link>Contracts\TestSubjectRemove.cfg</Link>
     </Content>
-    <Content Include="..\GameData\RP-1\Contracts\Advanced X-Planes Research\AXP_Hypersonic.cfg">
-      <Link>Contracts\Advanced X-Planes Research\AXP_Hypersonic.cfg</Link>
-    </Content>
-    <Content Include="..\GameData\RP-1\Contracts\Advanced X-Planes Research\AXP_Hypersonic_Rep.cfg">
-      <Link>Contracts\Advanced X-Planes Research\AXP_Hypersonic_Rep.cfg</Link>
-    </Content>
-    <Content Include="..\GameData\RP-1\Contracts\Advanced X-Planes Research\AXP_STOL.cfg">
-      <Link>Contracts\Advanced X-Planes Research\AXP_STOL.cfg</Link>
-    </Content>
-    <Content Include="..\GameData\RP-1\Contracts\Advanced X-Planes Research\AXP_Supercruise.cfg">
-      <Link>Contracts\Advanced X-Planes Research\AXP_Supercruise.cfg</Link>
-    </Content>
-    <Content Include="..\GameData\RP-1\Contracts\Advanced X-Planes Research\AXP_Supercruise_Range.cfg">
-      <Link>Contracts\Advanced X-Planes Research\AXP_Supercruise_Range.cfg</Link>
-    </Content>
-    <Content Include="..\GameData\RP-1\Contracts\Advanced X-Planes Research\AXP_Supersonic_Heavy.cfg">
-      <Link>Contracts\Advanced X-Planes Research\AXP_Supersonic_Heavy.cfg</Link>
-    </Content>
-    <Content Include="..\GameData\RP-1\Contracts\Advanced X-Planes Research\AXP_Supersonic_Heavy_Capacity.cfg">
-      <Link>Contracts\Advanced X-Planes Research\AXP_Supersonic_Heavy_Capacity.cfg</Link>
-    </Content>
-    <Content Include="..\GameData\RP-1\Contracts\Advanced X-Planes Research\AXP_Supersonic_Heavy_Endurance.cfg">
-      <Link>Contracts\Advanced X-Planes Research\AXP_Supersonic_Heavy_Endurance.cfg</Link>
-    </Content>
-    <Content Include="..\GameData\RP-1\Contracts\Advanced X-Planes Research\AXP_Supersonic_Heavy_Speed.cfg">
-      <Link>Contracts\Advanced X-Planes Research\AXP_Supersonic_Heavy_Speed.cfg</Link>
-    </Content>
-    <Content Include="..\GameData\RP-1\Contracts\Advanced X-Planes Research\AXP_VTOL.cfg">
-      <Link>Contracts\Advanced X-Planes Research\AXP_VTOL.cfg</Link>
-    </Content>
     <Content Include="..\GameData\RP-1\Contracts\Asteroid Exploration\Ceres Landing.cfg">
       <Link>Contracts\Asteroid Exploration\Ceres Landing.cfg</Link>
     </Content>
@@ -661,6 +631,36 @@
     </Content>
     <Content Include="..\GameData\RP-1\Contracts\Earth Stations Early\Second Generation Space Station.cfg">
       <Link>Contracts\Earth Stations Early\Second Generation Space Station.cfg</Link>
+    </Content>
+    <Content Include="..\GameData\RP-1\Contracts\Earth X-Plane Advanced\AXP_Hypersonic.cfg">
+      <Link>Contracts\Earth X-Plane Advanced\AXP_Hypersonic.cfg</Link>
+    </Content>
+    <Content Include="..\GameData\RP-1\Contracts\Earth X-Plane Advanced\AXP_Hypersonic_Rep.cfg">
+      <Link>Contracts\Earth X-Plane Advanced\AXP_Hypersonic_Rep.cfg</Link>
+    </Content>
+    <Content Include="..\GameData\RP-1\Contracts\Earth X-Plane Advanced\AXP_STOL.cfg">
+      <Link>Contracts\Earth X-Plane Advanced\AXP_STOL.cfg</Link>
+    </Content>
+    <Content Include="..\GameData\RP-1\Contracts\Earth X-Plane Advanced\AXP_Supercruise.cfg">
+      <Link>Contracts\Earth X-Plane Advanced\AXP_Supercruise.cfg</Link>
+    </Content>
+    <Content Include="..\GameData\RP-1\Contracts\Earth X-Plane Advanced\AXP_Supercruise_Range.cfg">
+      <Link>Contracts\Earth X-Plane Advanced\AXP_Supercruise_Range.cfg</Link>
+    </Content>
+    <Content Include="..\GameData\RP-1\Contracts\Earth X-Plane Advanced\AXP_Supersonic_Heavy.cfg">
+      <Link>Contracts\Earth X-Plane Advanced\AXP_Supersonic_Heavy.cfg</Link>
+    </Content>
+    <Content Include="..\GameData\RP-1\Contracts\Earth X-Plane Advanced\AXP_Supersonic_Heavy_Capacity.cfg">
+      <Link>Contracts\Earth X-Plane Advanced\AXP_Supersonic_Heavy_Capacity.cfg</Link>
+    </Content>
+    <Content Include="..\GameData\RP-1\Contracts\Earth X-Plane Advanced\AXP_Supersonic_Heavy_Endurance.cfg">
+      <Link>Contracts\Earth X-Plane Advanced\AXP_Supersonic_Heavy_Endurance.cfg</Link>
+    </Content>
+    <Content Include="..\GameData\RP-1\Contracts\Earth X-Plane Advanced\AXP_Supersonic_Heavy_Speed.cfg">
+      <Link>Contracts\Earth X-Plane Advanced\AXP_Supersonic_Heavy_Speed.cfg</Link>
+    </Content>
+    <Content Include="..\GameData\RP-1\Contracts\Earth X-Plane Advanced\AXP_VTOL.cfg">
+      <Link>Contracts\Earth X-Plane Advanced\AXP_VTOL.cfg</Link>
     </Content>
     <Content Include="..\GameData\RP-1\Contracts\Earth X-Plane Early\BreakSoundBarrier.cfg">
       <Link>Contracts\Earth X-Plane Early\BreakSoundBarrier.cfg</Link>
