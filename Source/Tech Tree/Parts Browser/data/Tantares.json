@@ -6994,7 +6994,7 @@
         "mod": "Tantares",
         "cost": 280,
         "entry_cost": 6400,
-        "category": "MATERIALS",
+        "category": "COMMAND",
         "info": "Decoupler",
         "year": "1966",
         "technology": "lunarOrbiterCapsules",
