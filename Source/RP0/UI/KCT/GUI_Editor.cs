@@ -56,9 +56,18 @@ namespace RP0
             _rolloutTimeNeedsUpdate = false;
         }
 
-        private static string RefurbishmentProjectionTooltip =>
-            "Projected cost for a dry landing with your purchased refurbishment upgrades. " +
-            $"Splashing down multiplies time by {Database.SettingsRecovery.SplashdownPenaltyMult:0.##}x and if you land at KSC by 0.8x.";
+        private static string RefurbishmentProjectionTooltip
+        {
+            get
+            {
+                RecoveryTechSettings rec = Database.SettingsRecovery;
+                string tooltip = "Projected cost for a dry landing with your purchased refurbishment upgrades. " +
+                    $"Splashing down multiplies time by {rec.SplashdownPenaltyMult:0.##}x and if you land at KSC by 0.8x.";
+                if (EditorDriver.editorFacility == EditorFacility.VAB && rec.VABCostSurcharge > 0d)
+                    tooltip += $" Includes a {1d + rec.VABCostSurcharge:0.##}x cost for rockets, which refurbishment upgrades lower.";
+                return tooltip;
+            }
+        }
 
         private static void DrawAirlaunchCapabilityButton(VesselProject vessel)
         {
@@ -70,6 +79,16 @@ namespace RP0
                 _airlaunchCapabilityWindowPosition.height = 1;
                 GUIStates.ShowAirlaunchCapability = !GUIStates.ShowAirlaunchCapability;
             }
+        }
+
+        /// <summary>
+        /// Forgets the highlights and merge list of the last edited vessel
+        /// </summary>
+        public static void ResetEditMode()
+        {
+            _highlightNonmatchingParts = false;
+            _highlights.Clear();
+            _showMergeSelectionList = false;
         }
 
         public static void DrawEditorGUI(int windowID)
@@ -440,6 +459,9 @@ namespace RP0
 
             RenderBuildRateInputRow(fullVesselBP, rateWithCurEngis);
 
+            if (Math.Abs(bpLeaderEffect - 1) > 0.001d)
+                GUILayout.Label($"Leader Effect on Integration Rate: {LocalizationHandler.FormatRatioAsPercent(bpLeaderEffect)}");
+
             if (double.TryParse(BuildRateForDisplay, out double bR))
             {
                 double startingEff = effic;
@@ -604,7 +626,7 @@ namespace RP0
                     _highlights[p] = result;
                 }
             }
-            
+
             RenderMergeSection(editedVessel);
         }
 

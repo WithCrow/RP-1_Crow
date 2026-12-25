@@ -119,6 +119,12 @@ namespace RP0
         public string LandedAt = "";
         [Persistent]
         public bool Splashed = false;
+        /// <summary>Recovered before launching, e.g. after a scrub</summary>
+        [Persistent]
+        public bool NeverLaunched = false;
+        /// <summary>Went through refurbishment after recovery; edits use the reflight edit penalty.</summary>
+        [Persistent]
+        public bool refurbished = false;
 
         private double _buildRate = -1d;
         private double _leaderEffect = -1d;
@@ -144,13 +150,13 @@ namespace RP0
 
         public bool IsValid => Type != ProjectType.None;
 
-        public List<ConfigNode> ExtractedPartNodes 
+        public List<ConfigNode> ExtractedPartNodes
         {
-            get 
+            get
             {
-                if (ShipNodeCompressed.Node == null) 
+                if (ShipNodeCompressed.Node == null && _ship != null)
                     StoreShipConstruct(_ship);
-                return ShipNodeCompressed.Node?.GetNodes("PART").ToList();
+                return ShipNodeCompressed.Node?.GetNodes("PART").ToList() ?? new List<ConfigNode>();
             }
         }
 
@@ -217,13 +223,12 @@ namespace RP0
             }
         }
 
-        private FormulaInputs _cachedInputs = new FormulaInputs().With(effectiveCost: -1);
-        public FormulaInputs inputs { // Used for calling Formula code.
+        // Built fresh on every read: landing site, LC and tech multipliers all change after creation.
+        public FormulaInputs inputs
+        {
             get
             {
-                if (_cachedInputs.EffectiveCost != -1)
-                    return _cachedInputs;
-                return _cachedInputs = new FormulaInputs(
+                return new FormulaInputs(
                     effectiveCost: effectiveCost,
                     cost: cost,
                     buildPoints: buildPoints,
@@ -232,13 +237,14 @@ namespace RP0
                     humanRated: humanRated,
                     isSPH: Type == ProjectType.SPH,
                     splashed: Splashed,
-                    atKSC: LandedAt != null && (LandedAt.Contains("Runway") || LandedAt.Contains("Launchpad")),
+                    atKSC: LandedAt != null && (LandedAt.Contains("Runway") || LandedAt.Contains("LaunchPad")),
                     lcIsHumanRated: LC != null ? LC.IsHumanRated : false,
                     lcIsPad: LC != null ? (LC.LCType == LaunchComplexType.Pad) : false,
                     lcMassMax: LC != null ? LC.MassMax : 0,
                     settings: Formula.CurrentSettings(),
-                    engineWearEC: engineWearEC);
-                }
+                    engineWearEC: engineWearEC,
+                    neverLaunched: NeverLaunched);
+            }
         }
 
         /// <summary>
@@ -347,14 +353,19 @@ namespace RP0
         /// </summary>
         /// <param name="vessel"></param>
         /// <param name="listType"></param>
-        public VesselProject(Vessel vessel, ProjectType listType)
+        /// <param name="storeCraft">Should be false if you only want an estimate, since saving the craft moves and rotates the live vessel</param>
+        public VesselProject(Vessel vessel, ProjectType listType, bool storeCraft = true)
         {
             shipID = Guid.NewGuid();
             KCTPersistentID = Guid.NewGuid().ToString("N");
             shipName = vessel.vesselName;
             StorePartNames(vessel.parts);
-            ShipNodeCompressed.Node = FromInFlightVessel(vessel, listType);
             // don't compress and release, we need to make later changes
+            if (storeCraft)
+                ShipNodeCompressed.Node = FromInFlightVessel(vessel, listType);
+            LandedAt = vessel.landedAt;
+            Splashed = vessel.Splashed;
+            NeverLaunched = vessel.situation == Vessel.Situations.PRELAUNCH;
             Type = listType;
             FacilityBuiltIn = listType == ProjectType.SPH ? EditorFacility.SPH : EditorFacility.VAB;
 
@@ -451,7 +462,6 @@ namespace RP0
         {
             RecalculateEffectiveCost(ExtractedPartNodes);
             buildPoints = Formula.GetVesselBuildPoints(effectiveCost);
-            _cachedInputs = new FormulaInputs().With(effectiveCost: -1); // force refresh of formula inputs
         }
 
         private ConfigNode SanitizeShipNode(ConfigNode node)
@@ -1203,6 +1213,7 @@ namespace RP0
             }
             
             double effectiveCost = partMultiplier * moduleMultiplier * cost;
+            double engineWear = 0d;
 
             if (partRef.FindModuleImplementing<ModuleEngines>() != null)
             {
@@ -1268,13 +1279,15 @@ namespace RP0
                             break;
                     }
                 }
-                // Used engines keep their full effective cost for integration and edits;
-                // their wear only raises refurbishment.
-                state.EngineWearEC += Formula.EngineRefurbishmentWear(runTime, ratedBurnTime) * effectiveCost;
+                engineWear = Formula.EngineRefurbishmentWear(runTime, ratedBurnTime);
             }
 
             if (effectiveCost < 0)
                 effectiveCost = 0;
+
+            // Used engines keep their full effective cost for integration and edits;
+            // their wear only raises refurbishment (BP and cost).
+            state.EngineWearEC += engineWear * effectiveCost;
 
             UpdateTagECs(effectiveCost, state);
 
