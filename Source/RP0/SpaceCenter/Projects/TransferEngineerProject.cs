@@ -138,7 +138,7 @@ namespace RP0
             double timeToFunds = 0d;
             if (NumLeftToLeave > 0)
             {
-                double modifiedTransferCost = -CurrencyUtils.Funds(TransactionReasonsRP0.TransferringEngineers, -transferCost);
+                double modifiedTransferCost = -CurrencyUtils.Funds(TransactionReasonsRP0.HiringEngineers, -transferCost);
                 double curFunds = Funding.Instance.Funds;
                 double fundsNeeded = reserveFunds + NumLeftToLeave * modifiedTransferCost;
                 timeToFunds = FundTargetProject.EstimateTimeToFunds(curFunds, fundsNeeded, 60);
@@ -163,7 +163,7 @@ namespace RP0
 
             if (NumLeftToLeave > 0)
             {
-                double modifiedTransferCost = -CurrencyUtils.Funds(TransactionReasonsRP0.TransferringEngineers, -transferCost);
+                double modifiedTransferCost = -CurrencyUtils.Funds(TransactionReasonsRP0.HiringEngineers, -transferCost);
                 double nextTransferFunds = reserveFunds + modifiedTransferCost;
                 if (Funding.Instance.Funds > nextTransferFunds)
                 {
@@ -171,15 +171,19 @@ namespace RP0
                     numCanTransfer = Math.Max(0, numCanTransfer);
                     numCanTransfer = Math.Min(numCanTransfer, NumLeftToLeave);
                     numCanTransfer = Math.Min(numCanTransfer, OriginalSC.UnassignedEngineers);
-                    KCTUtilities.SpendFunds(modifiedTransferCost, TransactionReasonsRP0.TransferringEngineers);
-                    KCTUtilities.ChangeEngineers(OriginalSC, -numCanTransfer);
-                    OriginalSC.RecalculateBuildRates(false);
-
-                    double modifiedTransferTime = CurrencyUtils.Time(TransactionReasonsRP0.TransferringEngineers, transferTime);
-                    double nextTransferTime = currentUT + modifiedTransferTime;
-                    for (int i = 0; i < numCanTransfer; i++)
+                    if (numCanTransfer > 0)
                     {
-                        engineerTransferTimes.Add(nextTransferTime);
+                        // Note: have to pass base, not modified, cost here, since the CMQ reruns
+                        KCTUtilities.SpendFunds(numCanTransfer * transferCost, TransactionReasonsRP0.HiringEngineers);
+                        KCTUtilities.ChangeEngineers(OriginalSC, -numCanTransfer);
+                        OriginalSC.RecalculateBuildRates(false);
+
+                        double modifiedTransferTime = CurrencyUtils.Time(TransactionReasonsRP0.TransferringEngineers, transferTime);
+                        double nextTransferTime = currentUT + modifiedTransferTime;
+                        for (int i = 0; i < numCanTransfer; i++)
+                        {
+                            engineerTransferTimes.Add(nextTransferTime);
+                        }
                     }
                 }
             }
@@ -204,6 +208,7 @@ namespace RP0
             return 0d;
         }
 
-        public bool IsComplete() => NumLeftToTransfer <= 0 || OriginalSC.UnassignedEngineers <= 0;
+        // Once nobody is left to leave, whoever is in transit still has to arrive
+        public bool IsComplete() => NumLeftToTransfer <= 0 || (engineerTransferTimes.Count == 0 && OriginalSC.UnassignedEngineers <= 0);
     }
 }

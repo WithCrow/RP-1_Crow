@@ -557,7 +557,7 @@ namespace RP0
         HiringResearchers = 1L << 3,
         Hiring = HiringEngineers | HiringResearchers,
 
-        TransferringEngineers = 1L << 32,
+        TransferringEngineers = 1L << 32, // travel time only. The cost counts as HiringEngineers, since all 32 bits that KSP can pass on are taken
 
         Personnel = Salary | Crew | Hiring | TransferringEngineers,
 
