@@ -125,7 +125,7 @@ namespace RP0
 
     public class KCTDataLoader : LoadingSystem
     {
-        private const int NumLoaders = 9;
+        private const int NumLoaders = 10;
 
         private IEnumerator LoadRoutine()
         {

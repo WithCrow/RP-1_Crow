@@ -37,6 +37,19 @@ namespace RP0
                 return _cachedRolloutRateLeader;
             }
         }
+
+        private static void DrawAirlaunchCapabilityButton(VesselProject vessel)
+        {
+            if (vessel == null || Database.AirlaunchCarriers.Count == 0)
+                return;
+
+            if (GUILayout.Button("Airlaunch Capability"))
+            {
+                _airlaunchCapabilityWindowPosition.height = 1;
+                GUIStates.ShowAirlaunchCapability = !GUIStates.ShowAirlaunchCapability;
+            }
+        }
+
         private static double CachedRefurbishmentRateLeader
         {
             get
@@ -66,18 +79,6 @@ namespace RP0
                 if (EditorDriver.editorFacility == EditorFacility.VAB && rec.VABCostSurcharge > 0d)
                     tooltip += $" Includes a {1d + rec.VABCostSurcharge:0.##}x cost for rockets, which refurbishment upgrades lower.";
                 return tooltip;
-            }
-        }
-
-        private static void DrawAirlaunchCapabilityButton(VesselProject vessel)
-        {
-            if (vessel == null || Database.AirlaunchCarriers.Count == 0)
-                return;
-
-            if (GUILayout.Button("Airlaunch Capability"))
-            {
-                _airlaunchCapabilityWindowPosition.height = 1;
-                GUIStates.ShowAirlaunchCapability = !GUIStates.ShowAirlaunchCapability;
             }
         }
 
